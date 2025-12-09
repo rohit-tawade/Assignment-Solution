@@ -26,6 +26,8 @@ To run this project locally:
 
 > Note: On WSL2, the scripts use the KinD control-plane IP and nodePort instead of `127.0.0.1` due to networking differences. In CI, host port mappings allow using `127.0.0.1`.
 
+You can override the auto-detected ingress endpoint via `KIND_INGRESS_HOST` and `KIND_INGRESS_PORT` if your setup differs.
+
 ***
 
 ## Repository structure
@@ -94,7 +96,8 @@ chmod +x scripts/loadtest.sh
 `scripts/loadtest.sh`:
 
 - Installs `hey` if it is not already present (downloads the binary and moves it to `/usr/local/bin/hey`).  
-- Runs `hey` against `foo.localhost` and `bar.localhost` with concurrency and 200 requests each.  
+- Auto-detects the exposed ingress endpoint (or uses `KIND_INGRESS_HOST` / `KIND_INGRESS_PORT` overrides).  
+- Runs randomized `hey` traffic against `foo.localhost` and `bar.localhost`, varying request counts and concurrency per host.  
 - Parses `hey` output to extract:  
   - Requests per second  
   - Average latency  
@@ -133,7 +136,7 @@ This ensures every PR is automatically tested end-to-end: cluster creation, depl
   - The CI runner is an Ubuntu environment with Docker privileges to run KinD.
 
 - **Time taken**:  
-  Record honestly, for example: `~4 hours total (1h KinD + ingress, 1h K8s manifests, 1h CI wiring, 1h debugging + docs).`
+  `~5 hours total (1h planning, 1.5h cluster + manifests, 1h CI wiring, 1.5h validation + docs).`
 
 - **Possible improvements**:  
   - Use a Helm chart for `ingress-nginx` for easier version upgrades and configuration.  

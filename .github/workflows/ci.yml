@@ -59,10 +59,22 @@ jobs:
       - name: Print load test report
         run: cat loadtest-report.md
 
-      - name: Comment report on PR
-        uses: thollander/actions-comment-pull-request@v2
-        with:
-          message: |
-            Load test results for this PR:
+      - name: Capture load test report
+        id: report
+        run: |
+          {
+            echo 'body<<EOF'
+            cat loadtest-report.md
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
-            $(cat loadtest-report.md)
+      - name: Comment report on PR
+        if: github.event_name == 'pull_request'
+        uses: peter-evans/create-or-update-comment@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            ## Load test results
+
+            ${{ steps.report.outputs.body }}
