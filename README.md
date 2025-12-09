@@ -2,7 +2,7 @@
 
 ## Task
 
-Build a CI pipeline that, for each pull request to the default branch:
+Build a CI pipeline that, for each pull request to the default(main) branch:
 
 - Creates a multi-node Kubernetes cluster with KinD (at least 2 worker nodes).  
 - Installs an Ingress controller.  
